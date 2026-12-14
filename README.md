@@ -19,4 +19,4 @@ ctest --test-dir build --output-on-failure
 .\build\SEC6.exe examples/second.cpp report.txt rules/default_rules.json
 ```
 
-Аргументы: путь к файлу или каталогу, необязательный путь к отчёту (по умолчанию `report.txt`), необязательный путь к правилам (по умолчанию `rules/default_rules.json`).
+Аргументы: путь к файлу или папке, необязательный путь к отчёту (по умолчанию `report.txt`), необязательный путь к правилам (по умолчанию `rules/default_rules.json`).
