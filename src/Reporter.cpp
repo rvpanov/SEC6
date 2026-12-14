@@ -6,6 +6,7 @@ void Reporter::warning(std::ostream& out, const Finding& f) {
     out << "[WARNING] Line " << f.line << ", Column " << f.column << ": ";
     out << "Unsafe function ";
     out << f.functionName << " (" << f.ruleId << ")\n"
+        << "  Context: " << f.context << '\n'
         << "  Severity: " << f.severity << '\n'
         << "  CWE: " << f.cwe << '\n'
         << "  Problem: " << f.message << '\n'
