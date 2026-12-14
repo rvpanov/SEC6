@@ -1,0 +1,68 @@
+{
+  "rules": [
+    {
+      "id": "SEC6-001",
+      "vulnerable": "strcpy",
+      "severity": "high",
+      "cwe": "CWE-120",
+      "problem": "Possible buffer overflow",
+      "recommendation": "Use std::string or check buffer bounds"
+    },
+    {
+      "id": "SEC6-002",
+      "vulnerable": "sprintf",
+      "severity": "high",
+      "cwe": "CWE-120",
+      "problem": "Possible buffer overflow",
+      "recommendation": "Use snprintf with the correct buffer size"
+    },
+    {
+      "id": "SEC6-003",
+      "vulnerable": "gets",
+      "severity": "critical",
+      "cwe": "CWE-242",
+      "problem": "Unbounded input may overflow the buffer",
+      "recommendation": "Use fgets or std::getline"
+    },
+    {
+      "id": "SEC6-004",
+      "vulnerable": "strcat",
+      "severity": "high",
+      "cwe": "CWE-120",
+      "problem": "Possible buffer overflow",
+      "recommendation": "Use std::string or check destination capacity"
+    },
+    {
+      "id": "SEC6-005",
+      "vulnerable": "scanf",
+      "severity": "medium",
+      "cwe": "CWE-120",
+      "problem": "No input width limit",
+      "recommendation": "Use scanf with field width or std::cin"
+    },
+    {
+      "id": "SEC6-006",
+      "vulnerable": "alloca",
+      "severity": "medium",
+      "cwe": "CWE-770",
+      "problem": "Allocation on stack without size control",
+      "recommendation": "Use std::vector or fixed buffer"
+    },
+    {
+      "id": "SEC6-007",
+      "vulnerable": "memcpy",
+      "severity": "medium",
+      "cwe": "CWE-787",
+      "problem": "Memory copy without size check",
+      "recommendation": "Use memcpy_s or std::copy"
+    },
+    {
+      "id": "SEC6-008",
+      "vulnerable": "vsprintf",
+      "severity": "high",
+      "cwe": "CWE-120",
+      "problem": "va_list format output without length limit",
+      "recommendation": "Use vsnprintf"
+    }
+  ]
+}
