@@ -9,7 +9,7 @@ CommandLineOptions CommandLineParser::parse(const std::vector<std::string>& args
         throw std::invalid_argument("Too many positional arguments");
     }
     for (const auto& arg : args) {
-        if (arg.empty() || arg[0] == '-') {
+        if (arg.empty()) {
             throw std::invalid_argument("Invalid positional argument: " + arg);
         }
     }

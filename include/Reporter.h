@@ -6,6 +6,5 @@
 class Reporter {
 public:
     static void warning(std::ostream& out, const Finding& finding);
-    static bool writeText(const std::string& filename, const std::string& text,
-                          bool append = false);
+    static bool writeText(const std::string& filename, const std::string& text);
 };

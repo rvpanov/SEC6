@@ -5,7 +5,7 @@
 Требуются CMake 3.24+, компилятор C++17 и доступ к GitHub для загрузки зависимостей nlohmann/json и Google Test.
 
 ```powershell
-cmake -S . -B build
+cmake -S . -B build -G "MinGW Makefiles"
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```

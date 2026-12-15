@@ -4,14 +4,8 @@
 
 namespace fs = std::filesystem;
 
-bool FileWalker::isSource(const fs::path& path) {
-    auto ext = path.extension().string();
-    return ext == ".cpp" || ext == ".c" || ext == ".hpp" || ext == ".h";
-}
-
 bool FileWalker::sameFile(const fs::path& a, const fs::path& b) {
-    return fs::weakly_canonical(a) == fs::weakly_canonical(b) ||
-           (fs::exists(a) && fs::exists(b) && fs::equivalent(a, b));
+    return fs::weakly_canonical(a) == fs::weakly_canonical(b);
 }
 
 std::vector<fs::path> FileWalker::collect(const fs::path& directory) {
@@ -24,4 +18,9 @@ std::vector<fs::path> FileWalker::collect(const fs::path& directory) {
     }
     std::sort(files.begin(), files.end());
     return files;
+}
+
+bool FileWalker::isSource(const fs::path& path) {
+    auto ext = path.extension().string();
+    return ext == ".cpp" || ext == ".c" || ext == ".hpp" || ext == ".h";
 }

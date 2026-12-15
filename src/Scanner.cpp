@@ -13,25 +13,74 @@
 
 namespace fs = std::filesystem;
 
-const std::vector<Finding>& Scanner::getFindings() const {
-    return findings;
+bool Scanner::scanFile(const std::string& filename, const std::string& reportFilename,
+                        const std::vector<Rule>* rules) {
+    findings.clear();
+    try {
+        if (FileWalker::sameFile(filename, reportFilename)) {
+            std::cerr << "Error: source and report files must be different!\n";
+            return false;
+        }
+        std::vector<Rule> defaults;
+        if (!rules) {
+            defaults = RuleRepository::loadFromFile("rules/default_rules.json");
+            rules = &defaults;
+        }
+        ScanStats localStats;
+        std::ostringstream report;
+        if (!analyzeFile(filename, *rules, localStats, report)) return false;
+        bool ok = Reporter::writeText(reportFilename, report.str());
+        if (!ok) return false;
+        std::cout << report.str() << "Report saved to " << reportFilename << '\n';
+        return true;
+    } catch (const std::exception& error) {
+        std::cerr << "Error: " << error.what() << '\n';
+        return false;
+    }
 }
 
-bool Scanner::hasNumericSizeArgument(const std::string& code) {
-    std::size_t openParen = code.find('(');
-    if (openParen == std::string::npos) return false;
-
-    std::size_t comma = code.find(',', openParen + 1);
-    if (comma == std::string::npos) return false;
-
-    std::size_t comma2 = code.find(',', comma + 1);
-    if (comma2 == std::string::npos) return false;
-
-    std::string sizeArg = code.substr(comma + 1, comma2 - comma - 1);
-    std::size_t start = sizeArg.find_first_not_of(" \t\r\n");
-    if (start == std::string::npos) return false;
-
-    return std::isdigit(static_cast<unsigned char>(sizeArg[start]));
+bool Scanner::scanDirectory(const std::string& directoryName, const std::string& reportFilename,
+                            const std::vector<Rule>* rules) {
+    findings.clear();
+    try {
+        const auto files = FileWalker::collect(directoryName);
+        if (files.empty()) {
+            std::cerr << "Error: no source files found!\n";
+            return false;
+        }
+        for (const auto& path : files) {
+            if (FileWalker::sameFile(path, reportFilename)) {
+                std::cerr << "Error: report cannot overwrite a source file!\n";
+                return false;
+            }
+        }
+        std::vector<Rule> defaults;
+        if (!rules) {
+            defaults = RuleRepository::loadFromFile("rules/default_rules.json");
+            rules = &defaults;
+        }
+        ScanStats total;
+        std::ostringstream report;
+        for (const auto& path : files) {
+            ScanStats stats;
+            if (!analyzeFile(path.string(), *rules, stats, report)) return false;
+            total.warnings += stats.warnings;
+            total.saferAlternatives += stats.saferAlternatives;
+            total.sizeNotices += stats.sizeNotices;
+            report << '\n';
+        }
+        report << "Directory scan completed.\nFiles scanned: " << files.size()
+               << "\nTotal warnings: " << total.warnings
+               << "\nTotal safer alternatives: " << total.saferAlternatives
+               << "\nTotal size notices: " << total.sizeNotices << '\n';
+        bool ok = Reporter::writeText(reportFilename, report.str());
+        if (!ok) return false;
+        std::cout << report.str() << "Report saved to " << reportFilename << '\n';
+        return true;
+    } catch (const std::exception& error) {
+        std::cerr << "Error: " << error.what() << '\n';
+        return false;
+    }
 }
 
 bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& rules,
@@ -114,72 +163,23 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
 return true;
 }
 
-bool Scanner::scanFile(const std::string& filename, const std::string& reportFilename,
-                       bool append, const std::vector<Rule>* rules) {
-    if (!append) findings.clear();
-    try {
-        if (FileWalker::sameFile(filename, reportFilename)) {
-            std::cerr << "Error: source and report files must be different!\n";
-            return false;
-        }
-        std::vector<Rule> defaults;
-        if (!rules) {
-            defaults = RuleRepository::loadFromFile("rules/default_rules.json");
-            rules = &defaults;
-        }
-        ScanStats localStats;
-        std::ostringstream report;
-        if (!analyzeFile(filename, *rules, localStats, report)) return false;
-        bool ok = Reporter::writeText(reportFilename, report.str(), append);
-        if (!ok) return false;
-        std::cout << report.str() << "Report saved to " << reportFilename << '\n';
-        return true;
-    } catch (const std::exception& error) {
-        std::cerr << "Error: " << error.what() << '\n';
-        return false;
-    }
+bool Scanner::hasNumericSizeArgument(const std::string& code) {
+    std::size_t openParen = code.find('(');
+    if (openParen == std::string::npos) return false;
+
+    std::size_t comma = code.find(',', openParen + 1);
+    if (comma == std::string::npos) return false;
+
+    std::size_t comma2 = code.find(',', comma + 1);
+    if (comma2 == std::string::npos) return false;
+
+    std::string sizeArg = code.substr(comma + 1, comma2 - comma - 1);
+    std::size_t start = sizeArg.find_first_not_of(" \t\r\n");
+    if (start == std::string::npos) return false;
+
+    return std::isdigit(static_cast<unsigned char>(sizeArg[start]));
 }
 
-bool Scanner::scanDirectory(const std::string& directoryName, const std::string& reportFilename,
-                            const std::vector<Rule>* rules) {
-    findings.clear();
-    try {
-        const auto files = FileWalker::collect(directoryName);
-        if (files.empty()) {
-            std::cerr << "Error: no source files found!\n";
-            return false;
-        }
-        for (const auto& path : files) {
-            if (FileWalker::sameFile(path, reportFilename)) {
-                std::cerr << "Error: report cannot overwrite a source file!\n";
-                return false;
-            }
-        }
-        std::vector<Rule> defaults;
-        if (!rules) {
-            defaults = RuleRepository::loadFromFile("rules/default_rules.json");
-            rules = &defaults;
-        }
-        ScanStats total;
-        std::ostringstream report;
-        for (const auto& path : files) {
-            ScanStats stats;
-            if (!analyzeFile(path.string(), *rules, stats, report)) return false;
-            total.warnings += stats.warnings;
-            total.saferAlternatives += stats.saferAlternatives;
-            total.sizeNotices += stats.sizeNotices;
-            report << '\n';
-        }
-        report << "Directory scan completed.\nFiles scanned: " << files.size()
-               << "\nTotal warnings: " << total.warnings
-               << "\nTotal safer alternatives: " << total.saferAlternatives
-               << "\nTotal size notices: " << total.sizeNotices << '\n';
-        bool ok = Reporter::writeText(reportFilename, report.str());
-        if (!ok) return false;
-        std::cout << report.str() << "Report saved to " << reportFilename << '\n';
-        return true;
-    } catch (const std::exception& error) {
-        std::cerr << "Error: " << error.what() << '\n';
-        return false;
-    }
+const std::vector<Finding>& Scanner::getFindings() const {
+    return findings;
 }

@@ -13,8 +13,8 @@ void Reporter::warning(std::ostream& out, const Finding& f) {
         << "  Recommendation: " << f.safeAlternative << "\n\n";
 }
 
-bool Reporter::writeText(const std::string& filename, const std::string& text, bool append) {
-    std::ofstream out(filename, append ? std::ios::app : std::ios::trunc);
+bool Reporter::writeText(const std::string& filename, const std::string& text) {
+    std::ofstream out(filename);
     if (!out) {
         std::cerr << "Error: cannot create report: " << filename << '\n';
         return false;
