@@ -63,7 +63,11 @@ bool Scanner::scanDirectory(const std::string& directoryName, const std::string&
         std::ostringstream report;
         for (const auto& path : files) {
             ScanStats stats;
-            if (!analyzeFile(path.string(), *rules, stats, report)) return false;
+            if (!analyzeFile(path.string(), *rules, stats, report)) {
+                report << "Error: cannot analyze file: "
+                    << path.string() << '\n';
+                continue;
+            }
             total.warnings += stats.warnings;
             total.saferAlternatives += stats.saferAlternatives;
             total.sizeNotices += stats.sizeNotices;
@@ -84,7 +88,7 @@ bool Scanner::scanDirectory(const std::string& directoryName, const std::string&
 }
 
 bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& rules,
-                          ScanStats& stats, std::ostream& report) {
+                          ScanStats& stats, std::ostringstream& report) {
     std::ifstream file(filename);
     if (!file) {
         std::cerr << "Error: cannot open file: " << filename << '\n';
@@ -131,12 +135,12 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
         }
     }
 
-    for (const std::string functionName : {"snprintf", "fgets"}) {
+    for (const std::string functionName : {"snprintf", "fgets", "vsnprintf"}) {
         for (std::size_t index : Lexer::findFunctionCalls(tokens, functionName)) {
             const Token& token = tokens[index];
             ++stats.saferAlternatives;
             report << "[INFO] Line " << token.line << ", Column " << token.column
-                   << ": Safer alternative " << functionName << " detected\n";
+                   << ": Safer alternative " << functionName << " detected\n\n";
             std::string call = sourceLines.at(token.line - 1).substr(token.column - 1);
             call = call.substr(0, call.find(';'));
             if (!hasNumericSizeArgument(call)) continue;
@@ -145,11 +149,11 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
             report << "[NOTICE] Line " << token.line << ", Column " << token.column
                    << ": " << functionName << " uses a numeric size argument.\n"
                    << "Recommendation: Verify that the size does not exceed the buffer capacity.\n"
-                   << "Use sizeof(buffer) when buffer is a character array; otherwise use the known capacity.\n";
+                   << "Use sizeof(buffer) when buffer is a character array; otherwise use the known capacity.\n\n";
         }
     }
 
-    std::stable_sort(findings.begin() + firstFinding, findings.end(),
+    std::sort(findings.begin() + firstFinding, findings.end(),
         [](const Finding& a, const Finding& b) {
             return a.line < b.line || (a.line == b.line && a.column < b.column);
         });

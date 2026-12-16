@@ -2,7 +2,7 @@
 #include <fstream>
 #include <iostream>
 
-void Reporter::warning(std::ostream& out, const Finding& f) {
+void Reporter::warning(std::ostringstream& out, const Finding& f) {
     out << "[WARNING] Line " << f.line << ", Column " << f.column << ": ";
     out << "Unsafe function ";
     out << f.functionName << " (" << f.ruleId << ")\n"

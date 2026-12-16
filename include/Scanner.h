@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
-#include <ostream>
+#include <sstream>
 #include "Rule.h"
 #include "Finding.h"
 #include "Lexer.h"
@@ -26,5 +26,5 @@ public:
 private:
     std::vector<Finding> findings;
     bool analyzeFile(const std::string& filename, const std::vector<Rule>& rules,
-                     ScanStats& stats, std::ostream& report);
+                     ScanStats& stats, std::ostringstream& report);
 };
