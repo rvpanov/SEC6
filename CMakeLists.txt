@@ -10,7 +10,7 @@ FetchContent_Declare(json
     )
 FetchContent_MakeAvailable(json)
 
-add_library(SEC6_core STATIC
+add_library(SEC6_core 
     src/FileWalker.cpp
     src/CommandLineParser.cpp
     src/Scanner.cpp
@@ -25,7 +25,7 @@ target_link_libraries(SEC6 PRIVATE SEC6_core)
 
     FetchContent_Declare(googletest
         URL https://github.com/google/googletest/archive/refs/tags/v1.16.0.zip
-        DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+        )
     FetchContent_MakeAvailable(googletest)
     enable_testing()
     add_executable(SEC6_tests 
@@ -37,7 +37,7 @@ target_link_libraries(SEC6 PRIVATE SEC6_core)
         tests/test_rule_repository.cpp)
     target_link_libraries(SEC6_tests PRIVATE SEC6_core GTest::gtest_main)
     include(GoogleTest)
-    gtest_discover_tests(SEC6_tests WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+    gtest_discover_tests(SEC6_tests)
 
 
 file(COPY ${CMAKE_SOURCE_DIR}/rules DESTINATION ${CMAKE_BINARY_DIR})
