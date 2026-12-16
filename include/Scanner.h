@@ -21,10 +21,8 @@ public:
                        const std::string& reportFilename = "report.txt",
                        const std::vector<Rule>* rules = nullptr);
     bool hasNumericSizeArgument(const std::string& code);
-    const std::vector<Finding>& getFindings() const;
 
 private:
-    std::vector<Finding> findings;
     bool analyzeFile(const std::string& filename, const std::vector<Rule>& rules,
                      ScanStats& stats, std::ostringstream& report);
 };

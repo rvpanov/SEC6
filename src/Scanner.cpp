@@ -15,7 +15,6 @@ namespace fs = std::filesystem;
 
 bool Scanner::scanFile(const std::string& filename, const std::string& reportFilename,
                         const std::vector<Rule>* rules) {
-    findings.clear();
     try {
         if (FileWalker::sameFile(filename, reportFilename)) {
             std::cerr << "Error: source and report files must be different!\n";
@@ -41,7 +40,6 @@ bool Scanner::scanFile(const std::string& filename, const std::string& reportFil
 
 bool Scanner::scanDirectory(const std::string& directoryName, const std::string& reportFilename,
                             const std::vector<Rule>* rules) {
-    findings.clear();
     try {
         const auto files = FileWalker::collect(directoryName);
         if (files.empty()) {
@@ -108,7 +106,7 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
 
     const auto tokens = Lexer::tokenize(originalCode);
     report << "SEC6 - Security Analysis Report\nScanning file: " << filename << "\n\n";
-    std::size_t firstFinding = findings.size();
+    std::vector<Finding> findings;
 
     auto addFinding = [&](const Token& token, const std::string& ruleId,
                           const std::string& severity, const std::string& cwe,
@@ -135,7 +133,7 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
         }
     }
 
-    for (const std::string functionName : {"snprintf", "fgets", "vsnprintf"}) {
+    for (const std::string functionName : {"snprintf", "fgets", "strcpy_s"}) {
         for (std::size_t index : Lexer::findFunctionCalls(tokens, functionName)) {
             const Token& token = tokens[index];
             ++stats.saferAlternatives;
@@ -152,13 +150,14 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
                    << "Use sizeof(buffer) when buffer is a character array; otherwise use the known capacity.\n\n";
         }
     }
-
-    std::sort(findings.begin() + firstFinding, findings.end(),
-        [](const Finding& a, const Finding& b) {
-            return a.line < b.line || (a.line == b.line && a.column < b.column);
-        });
-    for (std::size_t i = firstFinding; i < findings.size(); ++i)
-        Reporter::warning(report, findings[i]);
+    std::sort(findings.begin(), findings.end(),
+    [](const Finding& a, const Finding& b) {
+        return a.line < b.line ||
+            (a.line == b.line && a.column < b.column);
+    });
+    for (const Finding& finding : findings) {
+        Reporter::warning(report, finding);
+    }
     report << "Scan completed.\n"
        << "Warnings found: " << stats.warnings << '\n'
        << "Safer alternatives found: " << stats.saferAlternatives << '\n'
@@ -182,8 +181,4 @@ bool Scanner::hasNumericSizeArgument(const std::string& code) {
     if (start == std::string::npos) return false;
 
     return std::isdigit(static_cast<unsigned char>(sizeArg[start]));
-}
-
-const std::vector<Finding>& Scanner::getFindings() const {
-    return findings;
 }
