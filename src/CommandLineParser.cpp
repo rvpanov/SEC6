@@ -10,7 +10,7 @@ CommandLineOptions CommandLineParser::parse(const std::vector<std::string>& args
     }
     for (const auto& arg : args) {
         if (arg.empty()) {
-            throw std::invalid_argument("Invalid positional argument: " + arg);
+            throw std::invalid_argument("Argument cannot be empty");
         }
     }
 

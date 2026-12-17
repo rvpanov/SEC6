@@ -19,7 +19,7 @@ std::vector<Rule> RuleRepository::loadFromFile(const std::string& path) {
     }
     catch (const json::parse_error& e) {
         throw std::runtime_error(
-            std::string("JSON parse error in ") + path + ": " + e.what()
+            std::string("Invalid JSON format in ") + path + ": " + e.what()
         );
     }
 
