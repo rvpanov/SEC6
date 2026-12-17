@@ -33,9 +33,9 @@ int main(int argc, char* argv[]) {
         std::cout << "Loaded " << rules.size() << " rules from " << rulesFile << std::endl;
 
         if (fs::is_directory(path)) {
-            success = scanner.scanDirectory(path, reportFilename, &rules);
+            success = scanner.scanDirectory(path, reportFilename, rules);
         } else {
-            success = scanner.scanFile(path, reportFilename, &rules);
+            success = scanner.scanFile(path, reportFilename, rules);
         }
     }
     catch (const fs::filesystem_error& error) {

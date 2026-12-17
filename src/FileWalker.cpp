@@ -1,5 +1,4 @@
 #include "FileWalker.h"
-#include <algorithm>
 #include <stdexcept>
 
 namespace fs = std::filesystem;
@@ -9,14 +8,11 @@ bool FileWalker::sameFile(const fs::path& a, const fs::path& b) {
 }
 
 std::vector<fs::path> FileWalker::collect(const fs::path& directory) {
-    if (!fs::is_directory(directory))
-        throw std::runtime_error("directory not found");
     std::vector<fs::path> files;
     for (const auto& entry : fs::recursive_directory_iterator(directory)) {
         if (entry.is_regular_file() && isSource(entry.path()))
             files.push_back(entry.path());
     }
-    std::sort(files.begin(), files.end());
     return files;
 }
 

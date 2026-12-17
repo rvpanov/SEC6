@@ -78,28 +78,12 @@ std::vector<Token> Lexer::tokenize(const std::string& code) {
                 }
             }
         }
-        else if (std::isalpha(static_cast<unsigned char>(current)) || current == '_') {
+        else if (std::isalnum(static_cast<unsigned char>(current)) ||
+                current == '_') {
             while (i < code.size() &&
-                   (std::isalnum(static_cast<unsigned char>(code[i])) || code[i] == '_')) {
+                (std::isalnum(static_cast<unsigned char>(code[i])) ||
+                    code[i] == '_')) {
                 advance();
-            }
-        }
-        else if (std::isdigit(static_cast<unsigned char>(current)) ||
-                 (current == '.' && i + 1 < code.size() &&
-                  std::isdigit(static_cast<unsigned char>(code[i + 1])))) {
-            while (i < code.size()) {
-                char c = code[i];
-                if (std::isalnum(static_cast<unsigned char>(c)) || c == '.' || c == '_' ||
-                    (c == '\'' && i + 1 < code.size() &&
-                     (std::isalnum(static_cast<unsigned char>(code[i + 1])) || code[i + 1] == '_'))) {
-                    advance();
-                } else if ((c == '+' || c == '-') && i > start &&
-                           (code[i - 1] == 'e' || code[i - 1] == 'E' ||
-                            code[i - 1] == 'p' || code[i - 1] == 'P')) {
-                    advance();
-                } else {
-                    break;
-                }
             }
         }
         else {

@@ -1,5 +1,4 @@
 #include "Scanner.h"
-#include "RuleRepository.h"
 #include "Reporter.h"
 #include "FileWalker.h"
 #include <algorithm>
@@ -14,20 +13,15 @@
 namespace fs = std::filesystem;
 
 bool Scanner::scanFile(const std::string& filename, const std::string& reportFilename,
-                        const std::vector<Rule>* rules) {
+                        const std::vector<Rule>& rules) {
     try {
         if (FileWalker::sameFile(filename, reportFilename)) {
             std::cerr << "Error: source and report files must be different!\n";
             return false;
         }
-        std::vector<Rule> defaults;
-        if (!rules) {
-            defaults = RuleRepository::loadFromFile("rules/default_rules.json");
-            rules = &defaults;
-        }
         ScanStats localStats;
         std::ostringstream report;
-        if (!analyzeFile(filename, *rules, localStats, report)) return false;
+        if (!analyzeFile(filename, rules, localStats, report)) return false;
         bool ok = Reporter::writeText(reportFilename, report.str());
         if (!ok) return false;
         std::cout << report.str() << "Report saved to " << reportFilename << '\n';
@@ -39,7 +33,7 @@ bool Scanner::scanFile(const std::string& filename, const std::string& reportFil
 }
 
 bool Scanner::scanDirectory(const std::string& directoryName, const std::string& reportFilename,
-                            const std::vector<Rule>* rules) {
+                            const std::vector<Rule>& rules) {
     try {
         const auto files = FileWalker::collect(directoryName);
         if (files.empty()) {
@@ -52,16 +46,11 @@ bool Scanner::scanDirectory(const std::string& directoryName, const std::string&
                 return false;
             }
         }
-        std::vector<Rule> defaults;
-        if (!rules) {
-            defaults = RuleRepository::loadFromFile("rules/default_rules.json");
-            rules = &defaults;
-        }
         ScanStats total;
         std::ostringstream report;
         for (const auto& path : files) {
             ScanStats stats;
-            if (!analyzeFile(path.string(), *rules, stats, report)) {
+            if (!analyzeFile(path.string(), rules, stats, report)) {
                 report << "Error: cannot analyze file: "
                     << path.string() << '\n';
                 continue;
@@ -177,7 +166,7 @@ bool Scanner::hasNumericSizeArgument(const std::string& code) {
     if (comma2 == std::string::npos) return false;
 
     std::string sizeArg = code.substr(comma + 1, comma2 - comma - 1);
-    std::size_t start = sizeArg.find_first_not_of(" \t\r\n");
+    std::size_t start = sizeArg.find_first_not_of(" \t\n");
     if (start == std::string::npos) return false;
 
     return std::isdigit(static_cast<unsigned char>(sizeArg[start]));
