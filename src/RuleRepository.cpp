@@ -26,7 +26,7 @@ std::vector<Rule> RuleRepository::loadFromFile(const std::string& path) {
         Rule rule;
         
         rule.id = r.at("id").get<std::string>();
-        rule.vulnerable = r.at("vulnerable").get<std::string>();
+        rule.value = r.at("vulnerable").get<std::string>();
         rule.severity = r.at("severity").get<std::string>();
         
         rule.cwe = r.value("cwe", std::string(""));

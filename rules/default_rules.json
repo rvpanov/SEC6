@@ -2,7 +2,7 @@
   "rules": [
     {
       "id": "SEC6-001",
-      "vulnerable": "strcpy",
+      "value": "strcpy",
       "severity": "high",
       "cwe": "CWE-120",
       "problem": "Possible buffer overflow",
@@ -10,7 +10,7 @@
     },
     {
       "id": "SEC6-002",
-      "vulnerable": "sprintf",
+      "value": "sprintf",
       "severity": "high",
       "cwe": "CWE-120",
       "problem": "Possible buffer overflow",
@@ -18,7 +18,7 @@
     },
     {
       "id": "SEC6-003",
-      "vulnerable": "gets",
+      "value": "gets",
       "severity": "critical",
       "cwe": "CWE-242",
       "problem": "Unbounded input may overflow the buffer",

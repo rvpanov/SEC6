@@ -97,7 +97,7 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
 
 
     for (const Rule& rule : rules) {
-        for (std::size_t index : Lexer::findFunctionCalls(tokens, rule.vulnerable)) {
+        for (std::size_t index : Lexer::findFunctionCalls(tokens, rule.value)) {
             const Token& token = tokens[index];
 
             Finding finding;
