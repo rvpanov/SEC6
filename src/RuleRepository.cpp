@@ -14,13 +14,8 @@ std::vector<Rule> RuleRepository::loadFromFile(const std::string& path) {
 
     json j;
     
-    try {
-        in >> j;
-    }
-    catch (const json::parse_error& e) {
-        throw std::runtime_error("Invalid JSON format in ");
-    }
-
+    in >> j;
+    
     if (!j.contains("rules") || !j["rules"].is_array()) {
         throw std::runtime_error("Rules file must contain array field 'rules'");
     }
