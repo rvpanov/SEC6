@@ -56,13 +56,11 @@ bool Scanner::scanDirectory(const std::string& directoryName, const std::string&
                 continue;
             }
             total.warnings += stats.warnings;
-            total.saferAlternatives += stats.saferAlternatives;
             total.sizeNotices += stats.sizeNotices;
             report << '\n';
         }
         report << "Directory scan completed.\nFiles scanned: " << files.size()
                << "\nTotal warnings: " << total.warnings
-               << "\nTotal safer alternatives: " << total.saferAlternatives
                << "\nTotal size notices: " << total.sizeNotices << '\n';
         bool ok = Reporter::writeText(reportFilename, report.str());
         if (!ok) return false;
@@ -125,7 +123,6 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
     for (const std::string functionName : {"snprintf", "fgets", "strcpy_s"}) {
         for (std::size_t index : Lexer::findFunctionCalls(tokens, functionName)) {
             const Token& token = tokens[index];
-            ++stats.saferAlternatives;
             std::string call = sourceLines.at(token.line - 1).substr(token.column - 1);
             call = call.substr(0, call.find(';'));
             if (!hasNumericSizeArgument(call)) continue;
@@ -147,7 +144,6 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
     }
     report << "Scan completed.\n"
        << "Warnings found: " << stats.warnings << '\n'
-       << "Safer alternatives found: " << stats.saferAlternatives << '\n'
        << "Size notices: " << stats.sizeNotices << '\n';
 
 return true;

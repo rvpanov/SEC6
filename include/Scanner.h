@@ -9,7 +9,6 @@
 
 struct ScanStats {
     int warnings = 0;
-    int saferAlternatives = 0;
     int sizeNotices = 0;
 };
 
