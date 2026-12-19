@@ -102,7 +102,7 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
 
             Finding finding;
             finding.id = rule.id;
-            finding.vulnerable = token.value;
+            finding.value = token.value;
             finding.severity = rule.severity;
             finding.cwe = rule.cwe;
             finding.file = filename;
