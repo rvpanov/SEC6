@@ -38,10 +38,6 @@ int main(int argc, char* argv[]) {
             success = scanner.scanFile(path, reportFilename, rules);
         }
     }
-    catch (const fs::filesystem_error& error) {
-        std::cout << "Filesystem error: " << error.what() << std::endl;
-        return 1;
-    }
     catch (const std::exception& e) {
         std::cout << "Error: " << e.what() << std::endl;
         return 1;
