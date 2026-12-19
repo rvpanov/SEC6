@@ -30,7 +30,6 @@ int main(int argc, char* argv[]) {
             return 1;
         }
         auto rules = RuleRepository::loadFromFile(rulesFile);
-        std::cout << "Loaded " << rules.size() << " rules from " << rulesFile << std::endl;
 
         if (fs::is_directory(path)) {
             success = scanner.scanDirectory(path, reportFilename, rules);
