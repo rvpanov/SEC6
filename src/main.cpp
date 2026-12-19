@@ -12,8 +12,8 @@ int main(int argc, char* argv[]) {
     CommandLineOptions options;
     try {
         options = CommandLineParser::parse(std::vector<std::string>(argv + 1, argv + argc));
-    } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
         return 1;
     }
     namespace fs = std::filesystem;
