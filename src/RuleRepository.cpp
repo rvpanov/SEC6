@@ -37,8 +37,8 @@ std::vector<Rule> RuleRepository::loadFromFile(const std::string& path) {
         rule.severity = r.at("severity").get<std::string>();
         
         rule.cwe = r.value("cwe", std::string(""));
-        rule.safeAlternative = r.at("recommendation").get<std::string>();
-        rule.message = r.at("problem").get<std::string>();
+        rule.recommendation = r.at("recommendation").get<std::string>();
+        rule.problem = r.at("problem").get<std::string>();
         
         out.push_back(rule);
     }

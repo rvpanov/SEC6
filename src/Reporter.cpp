@@ -5,12 +5,12 @@
 void Reporter::warning(std::ostringstream& out, const Finding& f) {
     out << "[WARNING] Line " << f.line << ", Column " << f.column << ": ";
     out << "Unsafe function ";
-    out << f.functionName << " (" << f.ruleId << ")\n"
+    out << f.vulnerable << " (" << f.id << ")\n"
         << "  Context: " << f.context << '\n'
         << "  Severity: " << f.severity << '\n'
         << "  CWE: " << f.cwe << '\n'
-        << "  Problem: " << f.message << '\n'
-        << "  Recommendation: " << f.safeAlternative << "\n\n";
+        << "  Problem: " << f.problem << '\n'
+        << "  Recommendation: " << f.recommendation << "\n\n";
 }
 
 bool Reporter::writeText(const std::string& filename, const std::string& text) {

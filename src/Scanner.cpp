@@ -99,18 +99,18 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
 
     auto addFinding = [&](const Token& token, const std::string& ruleId,
                           const std::string& severity, const std::string& cwe,
-                          const std::string& message, const std::string& recommendation) {
+                          const std::string& problem, const std::string& recommendation) {
         Finding finding;
-        finding.ruleId = ruleId;
-        finding.functionName = token.value;
+        finding.id = ruleId;
+        finding.vulnerable = token.value;
         finding.severity = severity;
         finding.cwe = cwe;
         finding.file = filename;
         finding.line = token.line;
         finding.column = token.column;
         finding.context = sourceLines.at(static_cast<std::size_t>(token.line - 1));
-        finding.message = message;
-        finding.safeAlternative = recommendation;
+        finding.problem = problem;
+        finding.recommendation = recommendation;
         findings.push_back(finding);
         ++stats.warnings;
     };
@@ -118,7 +118,7 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
     for (const Rule& rule : rules) {
         for (std::size_t index : Lexer::findFunctionCalls(tokens, rule.vulnerable)) {
             addFinding(tokens[index], rule.id, rule.severity, rule.cwe,
-                       rule.message, rule.safeAlternative);
+                       rule.problem, rule.recommendation);
         }
     }
 
