@@ -9,7 +9,7 @@ std::vector<Rule> RuleRepository::loadFromFile(const std::string& path) {
     std::ifstream in(path);
     
     if (!in) {
-        throw std::runtime_error("Cannot open rules file: " + path);
+        throw std::runtime_error("Cannot open rules file: ");
     }
 
     json j;
@@ -18,9 +18,7 @@ std::vector<Rule> RuleRepository::loadFromFile(const std::string& path) {
         in >> j;
     }
     catch (const json::parse_error& e) {
-        throw std::runtime_error(
-            std::string("Invalid JSON format in ") + path + ": " + e.what()
-        );
+        throw std::runtime_error("Invalid JSON format in ");
     }
 
     if (!j.contains("rules") || !j["rules"].is_array()) {
