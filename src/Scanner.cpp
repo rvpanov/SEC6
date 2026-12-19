@@ -126,8 +126,6 @@ bool Scanner::analyzeFile(const std::string& filename, const std::vector<Rule>& 
         for (std::size_t index : Lexer::findFunctionCalls(tokens, functionName)) {
             const Token& token = tokens[index];
             ++stats.saferAlternatives;
-            report << "[INFO] Line " << token.line << ", Column " << token.column
-                   << ": Safer alternative " << functionName << " detected\n\n";
             std::string call = sourceLines.at(token.line - 1).substr(token.column - 1);
             call = call.substr(0, call.find(';'));
             if (!hasNumericSizeArgument(call)) continue;
